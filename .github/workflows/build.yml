@@ -33,4 +33,4 @@ jobs:
       - name: Check compilation
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew :patches:buildAndroid clean --no-daemon
+        run: chmod +x ./gradlew && ./gradlew :patches:buildAndroid clean --no-daemon
