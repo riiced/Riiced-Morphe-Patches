@@ -1,6 +1,15 @@
 rootProject.name = "riiced-morphe-patches"
 
 pluginManagement {
+    val githubActor = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR")
+    val githubToken = providers.gradleProperty("gpr.key").orNull ?: System.getenv("GITHUB_TOKEN")
+
+    if (githubActor.isNullOrBlank() || githubToken.isNullOrBlank()) {
+        throw GradleException(
+            "GitHub Packages credentials are missing. Set gpr.user and gpr.key, or GITHUB_ACTOR and GITHUB_TOKEN.",
+        )
+    }
+
     repositories {
         gradlePluginPortal()
         google()
@@ -8,8 +17,8 @@ pluginManagement {
             name = "GitHubPackages"
             url = uri("https://maven.pkg.github.com/MorpheApp/registry")
             credentials {
-                username = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR")
-                password = providers.gradleProperty("gpr.key").orNull ?: System.getenv("GITHUB_TOKEN")
+                username = githubActor
+                password = githubToken
             }
         }
         maven { url = uri("https://jitpack.io") }
