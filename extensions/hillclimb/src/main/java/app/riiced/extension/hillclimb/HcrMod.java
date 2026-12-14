@@ -6,6 +6,8 @@ import android.os.Looper;
 import android.util.Log;
 import android.widget.Toast;
 
+import java.util.Locale;
+
 /**
  * Runtime helper for the Hill Climb Racing patches.
  *
@@ -19,7 +21,7 @@ public final class HcrMod {
     private static final String PREFS = "hcr_morphe_mod";
     private static final String KEY_ENABLED = "enabled";
 
-    /** Patches stay off until the user taps "More apps" in the game's More menu. */
+    /** Patches stay off until the user taps TikTok button in the game menu. */
     private static final boolean DEFAULT_ENABLED = false;
 
     /** -1 = not loaded yet, 0 = off, 1 = on. */
@@ -49,16 +51,19 @@ public final class HcrMod {
     }
 
     /**
-     * Hooked at the very start of MainActivity.moreApps() (public static, no arguments), which the
-     * game's native More screen calls when "More apps" is tapped. Flips the mod on/off and shows a
-     * toast. The hook returns right after this call, so the Play Store is not opened.
-     * Called from the native engine thread, so everything UI related is posted to the main thread.
+     * Hooked at the very start of MainActivity.openUrl(String), which the game's native menu
+     * calls for its link buttons. When the URL is the TikTok link, flips the mod on/off, shows a
+     * toast and returns true so the hook skips opening TikTok. Any other URL returns false and
+     * opens normally. Called from the native engine thread, so UI work is posted to the main thread.
      */
-    public static void onMoreApps() {
+    public static boolean onOpenUrl(String url) {
         try {
+            if (url == null || !url.toLowerCase(Locale.ROOT).contains("tiktok.com")) {
+                return false;
+            }
             final Context context = applicationContext();
             if (context == null) {
-                return;
+                return false;
             }
             final boolean next = !readEnabled(context);
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -78,8 +83,10 @@ public final class HcrMod {
                     }
                 }
             });
+            return true;
         } catch (Throwable t) {
-            // Never let the toggle break the menu.
+            // Never let the toggle break the menu: open the URL as usual.
+            return false;
         }
     }
 

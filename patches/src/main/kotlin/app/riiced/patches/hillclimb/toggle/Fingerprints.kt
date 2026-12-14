@@ -4,16 +4,17 @@ import app.morphe.patcher.Fingerprint
 import com.android.tools.smali.dexlib2.AccessFlags
 
 /**
- * MainActivity.moreApps()V — public static, no parameters.
+ * MainActivity.openUrl(String)V — public static.
  *
- * The game's native More screen (libgame.so) calls it through JNI when "More apps" is tapped;
- * the original code only opens the Play Store search for Fingersoft. The Java "More" dialog
- * (onMessage case 8 / onItemClick) is no longer shown by the game, so it cannot be used.
+ * The native engine (libgame.so) calls it through JNI to open links such as the TikTok,
+ * Facebook, Instagram and Discord buttons of the game menu. The original code just starts an
+ * ACTION_VIEW intent. The Java "More" dialog (onMessage case 8 / onItemClick) is no longer
+ * shown by the game, and there is no visible "More apps" or "Share" button, so this is the hook.
  */
-object MoreAppsFingerprint : Fingerprint(
+object OpenUrlFingerprint : Fingerprint(
     definingClass = "Lcom/fingersoft/game/MainActivity;",
-    name = "moreApps",
+    name = "openUrl",
     returnType = "V",
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
-    parameters = listOf()
+    parameters = listOf("Ljava/lang/String;")
 )
