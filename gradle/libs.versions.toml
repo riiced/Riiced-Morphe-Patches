@@ -1,21 +1,19 @@
 [versions]
-morphe-patcher = "2.8.2"
+morphe-patcher = "2.9.0"
+morphe-patches-library = "2.5.0-dev.2"
 #noinspection GradleDependency
-smali = "a68ae1212f"
-gson = "2.15.0"
-animalsniffer = "2.0.1"
-gummy-bears = "0.16.0"
-kotlin = "2.4.21"
+smali = "d92701d947"
+gson = "2.14.0"
 annotation = "1.9.1"
+appcompat = "1.7.1"
 
 [libraries]
-gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
-android-api-signature = { module = "com.toasttab.android:gummy-bears-api-26", version.ref = "gummy-bears" }
-kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
+morphe-patches-library = { module = "io.github.morpheapp:morphe-patches-library", version.ref = "morphe-patches-library" }
+morphe-extensions-library = { module = "io.github.morpheapp:morphe-extensions-library", version.ref = "morphe-patches-library" }
+morphe-patcher = { module = "io.github.morpheapp:morphe-patcher", version.ref = "morphe-patcher" }
 annotation = { module = "androidx.annotation:annotation", version.ref = "annotation" }
-# Gradle plugins adds the dependency during build, this declaration is here only for dependabot to provide updates.
-#noinspection UnusedVersionCatalogEntry
-morphe-patcher = { module = "app.morphe:morphe-patcher", version.ref = "morphe-patcher" }
+appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 
 [plugins]
-animalsniffer = { id = "ru.vyarus.animalsniffer", version.ref = "animalsniffer" }
+android-library = { id = "com.android.library" }

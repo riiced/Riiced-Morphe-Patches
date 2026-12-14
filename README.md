@@ -1,16 +1,25 @@
-# riiced morphe patches
+# Morphe patches: Hill Climb Racing and Blockit
 
-Patches that I use and like for Morphe.
+This repository contains only two patch families:
 
-<!-- PATCHES_START -->
+## Hill Climb Racing 1.75.0
 
-The patch list is generated automatically after the first release.
+Target package: `com.fingersoft.hillclimb`.
 
-<!-- PATCHES_END -->
+The mod is controlled by holding the **About** row inside Settings for about 0.5–1 second. With the switch off, the game keeps its normal ad and purchase behavior. With the switch on, ad removal, instant rewarded-video rewards, and the free-store behavior are enabled. The patch does not create a persistent fake ad-free purchase.
 
-## Based on
+## Blockit 2.2.9
 
-- [Noam](https://github.com/riiced/Noams-Morphe-Patches)
-- [hxreborn](https://github.com/hxreborn/morphe-patches)
+Target package: `com.hypenet.focused`.
 
-Licensed under [GPL-3.0](LICENSE).
+The imported Blockit patches provide free parachute packs and premium unlock support, including the Blockit-only PairIP bypass and extension module.
+
+## Build
+
+GitHub Actions builds the patch bundle on every push and pull request. The workflow uses the current official Morphe patch plugin and uploads the generated `.mpp` file as an artifact.
+
+```bash
+./gradlew :patches:buildAndroid --no-daemon
+```
+
+The repository intentionally contains no unrelated patch families from the source repositories.

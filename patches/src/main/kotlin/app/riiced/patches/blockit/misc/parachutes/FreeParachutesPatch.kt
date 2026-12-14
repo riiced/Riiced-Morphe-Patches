@@ -9,9 +9,9 @@ import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
-import app.riiced.patches.shared.compat.AppCompatibilities
-import app.riiced.patches.shared.misc.pairip.removePairipProtectionPatch
-import app.riiced.patches.shared.misc.extension.blockitFreeParachutesExtensionPatch
+import app.riiced.patches.blockit.shared.Constants
+import app.riiced.patches.blockit.shared.pairip.removeBlockitPairipProtectionPatch
+import app.riiced.patches.blockit.shared.blockitFreeParachutesExtensionPatch
 
 private const val EXTENSION_CLASS_DESCRIPTOR = "Lapp/riiced/extension/blockit/parachutes/ParachutePacks;"
 
@@ -21,9 +21,9 @@ val freeParachutesPatch = patch(
     description = "Adds parachute packs without a purchase.",
 ) {
     dependsOn(blockitFreeParachutesExtensionPatch)
-    compatibleWith(AppCompatibilities.BLOCKIT)
+    compatibleWith(Constants.BLOCKIT)
 
-    dependsOn(removePairipProtectionPatch)
+    dependsOn(removeBlockitPairipProtectionPatch)
 
     execute {
         val refreshMethodName = ParachutesBoughtFingerprint.method.name

@@ -8,8 +8,8 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.patch
-import app.riiced.patches.shared.compat.AppCompatibilities
-import app.riiced.patches.shared.misc.pairip.removePairipProtectionPatch
+import app.riiced.patches.blockit.shared.Constants
+import app.riiced.patches.blockit.shared.pairip.removeBlockitPairipProtectionPatch
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
@@ -19,9 +19,9 @@ val unlockPremiumPatch = patch(
     name = "Unlock premium",
     description = "Unlocks Premium, the big suitcase and the sound pack.",
 ) {
-    compatibleWith(AppCompatibilities.BLOCKIT)
+    compatibleWith(Constants.BLOCKIT)
 
-    dependsOn(removePairipProtectionPatch)
+    dependsOn(removeBlockitPairipProtectionPatch)
 
     execute {
         val ownedPurchases = OwnedPurchasesFingerprint.match()
