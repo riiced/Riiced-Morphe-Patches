@@ -11,29 +11,31 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 
 private const val MAIN_ACTIVITY = "Lcom/fingersoft/game/MainActivity;"
-private const val LONG_CLICK_INTERFACE = "Landroid/widget/AdapterView\$OnItemLongClickListener;"
 private const val MOD_PREFS = "hcr_morphe_mod"
 private const val MOD_KEY = "enabled"
 
-/** Adds the hidden About long-press switch used by the other HCR runtime patches. */
+/** Adds a reliable one-tap About switch based on the APK's real onItemClick callback. */
 @Suppress("unused")
 val hillClimbModTogglePatch = bytecodePatch(
     name = "Hill Climb Racing Mod Toggle",
-    description = "Hold About in Settings to toggle the selected HCR patches without restarting the game.",
+    description = "Tap About in the More menu to toggle the selected HCR patches without restarting the game.",
     default = true
 ) {
     compatibleWith(COMPATIBILITY_HILLCLIMB)
 
     execute {
-        val activity = OnMoreDialogFingerprint.classDef as MutableClass
-        if (!activity.interfaces.contains(LONG_CLICK_INTERFACE)) {
-            activity.interfaces.add(LONG_CLICK_INTERFACE)
-        }
-
+        val activity = OnMoreItemClickFingerprint.classDef as MutableClass
         addHelperMethods(activity)
-        OnMoreDialogFingerprint.method.addInstructions(
-            OnMoreDialogFingerprint.instructionMatches[2].index + 1,
-            "invoke-virtual {p1, p0}, Landroid/widget/AdapterView;->setOnItemLongClickListener(Landroid/widget/AdapterView\$OnItemLongClickListener;)V"
+        OnMoreItemClickFingerprint.method.addInstructions(
+            0,
+            """
+                const/4 v0, 0x2
+                if-ne p3, v0, :real_about_click
+                invoke-virtual {p0}, $MAIN_ACTIVITY->toggleHcrMod()V
+                return-void
+                :real_about_click
+                nop
+            """.trimIndent()
         )
     }
 }

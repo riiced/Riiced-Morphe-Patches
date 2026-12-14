@@ -18,3 +18,17 @@ object OnMoreDialogFingerprint : Fingerprint(
         methodCall(definingClass = "Landroid/widget/AdapterView;", name = "setOnItemClickListener")
     )
 )
+
+/** MainActivity.onItemClick: the APK dispatches the About row as position 2. */
+object OnMoreItemClickFingerprint : Fingerprint(
+    definingClass = "Lcom/fingersoft/game/MainActivity;",
+    name = "onItemClick",
+    returnType = "V",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    parameters = listOf(
+        "Landroid/widget/AdapterView;",
+        "Landroid/view/View;",
+        "I",
+        "J"
+    )
+)
