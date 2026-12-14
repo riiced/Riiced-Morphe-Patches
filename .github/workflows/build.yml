@@ -25,6 +25,9 @@ jobs:
           java-version: '21'
           cache: gradle
 
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
       - name: Build Android patches
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
