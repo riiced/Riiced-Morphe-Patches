@@ -8,7 +8,6 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMuta
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
-import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 
 private const val MAIN_ACTIVITY = "Lcom/fingersoft/game/MainActivity;"
 private const val MOD_PREFS = "hcr_morphe_mod"
@@ -133,34 +132,4 @@ private fun addHelperMethods(activity: MutableClass) {
         )
     }
 
-    if (activity.methods.none { it.name == "onItemLongClick" }) {
-        activity.methods.add(
-            ImmutableMethod(
-                    MAIN_ACTIVITY,
-                    "onItemLongClick",
-                    listOf(
-                        ImmutableMethodParameter("Landroid/widget/AdapterView;", null, null),
-                        ImmutableMethodParameter("Landroid/view/View;", null, null),
-                        ImmutableMethodParameter("I", null, null),
-                        ImmutableMethodParameter("J", null, null)
-                    ),
-                    "Z",
-                    AccessFlags.PUBLIC.value,
-                    null,
-                    null,
-                    MutableMethodImplementation(8)
-                ).toMutable().apply {
-                addInstructions(0, """
-                    const/4 v0, 0x2
-                    if-ne p3, v0, :not_about
-                    invoke-virtual {p0}, $MAIN_ACTIVITY->toggleHcrMod()V
-                    const/4 v0, 0x1
-                    return v0
-                    :not_about
-                    const/4 v0, 0x0
-                    return v0
-                """.trimIndent())
-            }
-        )
-    }
 }
