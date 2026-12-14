@@ -9,31 +9,30 @@ import app.riiced.patches.hillclimb.shared.hillClimbExtensionPatch
 /**
  * Hill Climb Racing — Mod Toggle
  *
- * Adds one static call at the very first instruction of MainActivity.onItemClick:
+ * Inserts two instructions at the very start of MainActivity.moreApps() (static, no arguments):
  *
- *     HcrMod.onMoreItemClick(this, adapterView, view, position)
+ *     HcrMod.onMoreApps()
+ *     return
  *
- * It needs NO registers of its own (invoke-static/range straight on p0..p3), so it cannot
- * overwrite anything the original method uses. The old version injected code right before
- * Dialog.dismiss() and clobbered v0/v1, which the original code still needed there. That made
- * the bytecode verifier reject MainActivity and the game crashed on launch.
- *
- * All the real work (preferences, toast) is plain Java in the HcrMod extension.
+ * No registers are used, so nothing the original method needs can be overwritten. The game's
+ * native More screen calls this method when "More apps" is tapped, so tapping it toggles the
+ * mod instead of opening the Play Store. All the logic lives in the HcrMod extension.
  */
 @Suppress("unused")
 val hillClimbModTogglePatch = bytecodePatch(
     name = "Hill Climb Racing Mod Toggle",
-    description = "Tap About in the More menu to switch the Hill Climb patches on/off without reinstalling. They are OFF by default.",
+    description = "Tap \"More apps\" in the More menu to switch the Hill Climb patches on/off without reinstalling. They are OFF by default.",
     default = true
 ) {
     compatibleWith(COMPATIBILITY_HILLCLIMB)
     dependsOn(hillClimbExtensionPatch)
 
     execute {
-        OnMoreItemClickFingerprint.method.addInstructions(
+        MoreAppsFingerprint.method.addInstructions(
             0,
             """
-                invoke-static/range { p0 .. p3 }, $HCR_EXTENSION->onMoreItemClick(Landroid/content/Context;Landroid/widget/AdapterView;Landroid/view/View;I)V
+                invoke-static {}, $HCR_EXTENSION->onMoreApps()V
+                return-void
             """.trimIndent()
         )
     }

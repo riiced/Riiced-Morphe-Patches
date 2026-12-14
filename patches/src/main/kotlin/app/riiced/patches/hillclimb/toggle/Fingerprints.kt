@@ -1,22 +1,19 @@
 package app.riiced.patches.hillclimb.toggle
 
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.methodCall
 import com.android.tools.smali.dexlib2.AccessFlags
 
-/** MainActivity.onItemClick: click listener of the More dialog (the About row is position 2). */
-object OnMoreItemClickFingerprint : Fingerprint(
+/**
+ * MainActivity.moreApps()V — public static, no parameters.
+ *
+ * The game's native More screen (libgame.so) calls it through JNI when "More apps" is tapped;
+ * the original code only opens the Play Store search for Fingersoft. The Java "More" dialog
+ * (onMessage case 8 / onItemClick) is no longer shown by the game, so it cannot be used.
+ */
+object MoreAppsFingerprint : Fingerprint(
     definingClass = "Lcom/fingersoft/game/MainActivity;",
-    name = "onItemClick",
+    name = "moreApps",
     returnType = "V",
-    accessFlags = listOf(AccessFlags.PUBLIC),
-    parameters = listOf(
-        "Landroid/widget/AdapterView;",
-        "Landroid/view/View;",
-        "I",
-        "J"
-    ),
-    filters = listOf(
-        methodCall(definingClass = "Landroid/app/Dialog;", name = "dismiss")
-    )
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    parameters = listOf()
 )
