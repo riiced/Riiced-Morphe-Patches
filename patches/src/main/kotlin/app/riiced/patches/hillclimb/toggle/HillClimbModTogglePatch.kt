@@ -23,7 +23,7 @@ import app.riiced.patches.hillclimb.shared.hillClimbExtensionPatch
 @Suppress("unused")
 val hillClimbModTogglePatch = bytecodePatch(
     name = "Hill Climb Racing Mod Toggle",
-    description = "Tap About in the More menu to switch the Hill Climb patches on/off without reinstalling. They are ON by default.",
+    description = "Tap About in the More menu to switch the Hill Climb patches on/off without reinstalling. They are OFF by default.",
     default = true
 ) {
     compatibleWith(COMPATIBILITY_HILLCLIMB)
