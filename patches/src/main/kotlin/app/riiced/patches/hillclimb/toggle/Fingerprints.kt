@@ -30,5 +30,8 @@ object OnMoreItemClickFingerprint : Fingerprint(
         "Landroid/view/View;",
         "I",
         "J"
+    ),
+    filters = listOf(
+        methodCall(definingClass = "Landroid/app/Dialog;", name = "dismiss")
     )
 )

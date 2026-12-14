@@ -8,10 +8,12 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMuta
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 
 private const val MAIN_ACTIVITY = "Lcom/fingersoft/game/MainActivity;"
 private const val MOD_PREFS = "hcr_morphe_mod"
 private const val MOD_KEY = "enabled"
+private const val DEBUG_TAG = "HCR_MOD_DEBUG"
 
 /** Adds a reliable one-tap About switch based on the APK's real onItemClick callback. */
 @Suppress("unused")
@@ -25,13 +27,15 @@ val hillClimbModTogglePatch = bytecodePatch(
     execute {
         val activity = OnMoreItemClickFingerprint.classDef as MutableClass
         addHelperMethods(activity)
+        val dismissMatch = OnMoreItemClickFingerprint.instructionMatches.first()
         OnMoreItemClickFingerprint.method.addInstructions(
-            0,
+            dismissMatch.index,
             """
+                const-string v1, "[01] onItemClick hook reached|"
+                invoke-virtual {p0, v1}, $MAIN_ACTIVITY->writeHcrDebugLog(Ljava/lang/String;)V
                 const/4 v0, 0x2
                 if-ne p3, v0, :real_about_click
                 invoke-virtual {p0}, $MAIN_ACTIVITY->toggleHcrMod()V
-                return-void
                 :real_about_click
                 nop
             """.trimIndent()
@@ -55,14 +59,23 @@ private fun addHelperMethods(activity: MutableClass) {
                 addInstructions(0, """
                     sget-object v0, $MAIN_ACTIVITY->mActivityInstance:$MAIN_ACTIVITY
                     if-eqz v0, :disabled
+                    const-string v1, "[02] isHcrModEnabled entered|"
+                    invoke-virtual {v0, v1}, $MAIN_ACTIVITY->writeHcrDebugLog(Ljava/lang/String;)V
+                    const-string v1, "[03] activity instance nonnull|"
+                    invoke-virtual {v0, v1}, $MAIN_ACTIVITY->writeHcrDebugLog(Ljava/lang/String;)V
                     const-string v1, "$MOD_PREFS"
                     const/4 v2, 0x0
                     invoke-virtual {v0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
                     move-result-object v0
+                    const-string v1, "[04] mod preferences opened|"
+                    invoke-virtual {v0, v1}, $MAIN_ACTIVITY->writeHcrDebugLog(Ljava/lang/String;)V
                     const-string v1, "$MOD_KEY"
                     const/4 v2, 0x0
                     invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
                     move-result v0
+                    sget-object v2, $MAIN_ACTIVITY->mActivityInstance:$MAIN_ACTIVITY
+                    const-string v1, "[05] mod preference read|"
+                    invoke-virtual {v2, v1}, $MAIN_ACTIVITY->writeHcrDebugLog(Ljava/lang/String;)V
                     return v0
                     :disabled
                     const/4 v0, 0x0
@@ -85,23 +98,35 @@ private fun addHelperMethods(activity: MutableClass) {
                     MutableMethodImplementation(5)
                 ).toMutable().apply {
                 addInstructions(0, """
+                    const-string v0, "[06] toggleHcrMod entered|"
+                    invoke-virtual {p0, v0}, $MAIN_ACTIVITY->writeHcrDebugLog(Ljava/lang/String;)V
+                    const-string v0, "[07] opening mod preferences|"
+                    invoke-virtual {p0, v0}, $MAIN_ACTIVITY->writeHcrDebugLog(Ljava/lang/String;)V
                     const-string v0, "$MOD_PREFS"
                     const/4 v1, 0x0
                     invoke-virtual {p0, v0, v1}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
                     move-result-object v0
+                    const-string v1, "[08] mod preferences opened in toggle|"
+                    invoke-virtual {p0, v1}, $MAIN_ACTIVITY->writeHcrDebugLog(Ljava/lang/String;)V
                     const-string v1, "$MOD_KEY"
                     const/4 v2, 0x0
                     invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
                     move-result v2
                     xor-int/lit8 v2, v2, 0x1
                     move v3, v2
+                    const-string v1, "[09] new toggle state calculated|"
+                    invoke-virtual {p0, v1}, $MAIN_ACTIVITY->writeHcrDebugLog(Ljava/lang/String;)V
                     invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences${'$'}Editor;
                     move-result-object v0
                     const-string v1, "$MOD_KEY"
                     invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences${'$'}Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences${'$'}Editor;
                     move-result-object v0
                     invoke-interface {v0}, Landroid/content/SharedPreferences${'$'}Editor;->apply()V
+                    const-string v1, "[10] toggle preference saved|"
+                    invoke-virtual {p0, v1}, $MAIN_ACTIVITY->writeHcrDebugLog(Ljava/lang/String;)V
                     if-nez v2, :show_toggle_state
+                    const-string v1, "[11] clearing adfree state|"
+                    invoke-virtual {p0, v1}, $MAIN_ACTIVITY->writeHcrDebugLog(Ljava/lang/String;)V
                     const-string v0, "iap_db"
                     const/4 v1, 0x0
                     invoke-virtual {p0, v0, v1}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
@@ -114,6 +139,8 @@ private fun addHelperMethods(activity: MutableClass) {
                     move-result-object v0
                     invoke-interface {v0}, Landroid/content/SharedPreferences${'$'}Editor;->apply()V
                     sput v2, Lcom/fingersoft/game/InAppPurchaseStore;->mAdFree:I
+                    const-string v1, "[12] adfree state cleared|"
+                    invoke-virtual {p0, v1}, $MAIN_ACTIVITY->writeHcrDebugLog(Ljava/lang/String;)V
                     :show_toggle_state
                     if-eqz v3, :mod_off
                     const-string v1, "Hill Climb mod: ON"
@@ -121,11 +148,40 @@ private fun addHelperMethods(activity: MutableClass) {
                     :mod_off
                     const-string v1, "Hill Climb mod: OFF"
                     :show_toast
+                    const-string v0, "[13] showing toggle toast|"
+                    invoke-virtual {p0, v0}, $MAIN_ACTIVITY->writeHcrDebugLog(Ljava/lang/String;)V
                     const/4 v2, 0x0
                     invoke-static {p0, v1, v2}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
                     move-result-object v0
                     invoke-virtual {v0}, Landroid/widget/Toast;->show()V
                     :toggle_done
+                    return-void
+                """.trimIndent())
+            }
+        )
+    }
+
+    if (activity.methods.none { it.name == "writeHcrDebugLog" }) {
+        activity.methods.add(
+            ImmutableMethod(
+                MAIN_ACTIVITY,
+                "writeHcrDebugLog",
+                listOf(ImmutableMethodParameter("Ljava/lang/String;", null, null)),
+                "V",
+                AccessFlags.PUBLIC.value,
+                null,
+                null,
+                MutableMethodImplementation(5)
+            ).toMutable().apply {
+                addInstructions(0, """
+                    const-string v0, "hcr_mod_debug.txt"
+                    const/16 v1, 0x8000
+                    invoke-virtual {p0, v0, v1}, Landroid/content/Context;->openFileOutput(Ljava/lang/String;I)Ljava/io/FileOutputStream;
+                    move-result-object v0
+                    invoke-virtual {p1}, Ljava/lang/String;->getBytes()[B
+                    move-result-object v1
+                    invoke-virtual {v0, v1}, Ljava/io/FileOutputStream;->write([B)V
+                    invoke-virtual {v0}, Ljava/io/FileOutputStream;->close()V
                     return-void
                 """.trimIndent())
             }
