@@ -174,10 +174,15 @@ private fun addHelperMethods(activity: MutableClass) {
                 MutableMethodImplementation(5)
             ).toMutable().apply {
                 addInstructions(0, """
-                    const-string v0, "hcr_mod_debug.txt"
-                    const/16 v1, 0x8000
-                    invoke-virtual {p0, v0, v1}, Landroid/content/Context;->openFileOutput(Ljava/lang/String;I)Ljava/io/FileOutputStream;
+                    const/4 v0, 0x0
+                    invoke-virtual {p0, v0}, Landroid/content/Context;->getExternalFilesDir(Ljava/lang/String;)Ljava/io/File;
                     move-result-object v0
+                    const-string v1, "hcr_mod_debug.txt"
+                    new-instance v2, Ljava/io/File;
+                    invoke-direct {v2, v0, v1}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+                    new-instance v0, Ljava/io/FileOutputStream;
+                    const/4 v1, 0x1
+                    invoke-direct {v0, v2, v1}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;Z)V
                     invoke-virtual {p1}, Ljava/lang/String;->getBytes()[B
                     move-result-object v1
                     invoke-virtual {v0, v1}, Ljava/io/FileOutputStream;->write([B)V
