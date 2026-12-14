@@ -2,6 +2,7 @@ package app.riiced.patches.hillclimb.billing
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.util.cloneMutable
 import app.riiced.patches.hillclimb.shared.Constants.COMPATIBILITY_HILLCLIMB
 import app.riiced.patches.hillclimb.toggle.hillClimbModTogglePatch
 
@@ -72,7 +73,7 @@ val hillClimbFreeStorePatch = bytecodePatch(
             :real_purchase
             nop
         """.trimIndent())
-        val billingClass = mutableClassDefBy(StartPurchaseFingerprint.definingClass)
+        val billingClass = StartPurchaseFingerprint.classDef
         billingClass.methods.remove(StartPurchaseFingerprint.method)
         billingClass.methods.add(purchase)
     }

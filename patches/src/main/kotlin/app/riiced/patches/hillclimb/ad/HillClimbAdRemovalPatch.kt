@@ -2,6 +2,7 @@ package app.riiced.patches.hillclimb.ad
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.util.cloneMutable
 import app.riiced.patches.hillclimb.shared.Constants.COMPATIBILITY_HILLCLIMB
 import app.riiced.patches.hillclimb.toggle.hillClimbModTogglePatch
 
@@ -42,7 +43,7 @@ val hillClimbAdRemovalPatch = bytecodePatch(
             :real_banners
             nop
         """.trimIndent())
-        val bannerClass = mutableClassDefBy(ShowBannersFingerprint.definingClass)
+        val bannerClass = ShowBannersFingerprint.classDef
         bannerClass.methods.remove(ShowBannersFingerprint.method)
         bannerClass.methods.add(banners)
 
@@ -55,7 +56,7 @@ val hillClimbAdRemovalPatch = bytecodePatch(
             :real_interstitial
             nop
         """.trimIndent())
-        val interstitialClass = mutableClassDefBy(ShowInterstitialFingerprint.definingClass)
+        val interstitialClass = ShowInterstitialFingerprint.classDef
         interstitialClass.methods.remove(ShowInterstitialFingerprint.method)
         interstitialClass.methods.add(interstitial)
     }

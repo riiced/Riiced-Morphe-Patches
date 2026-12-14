@@ -2,6 +2,7 @@ package app.riiced.patches.hillclimb.ad
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.util.cloneMutable
 import app.riiced.patches.hillclimb.shared.Constants.COMPATIBILITY_HILLCLIMB
 import app.riiced.patches.hillclimb.toggle.hillClimbModTogglePatch
 
@@ -65,7 +66,7 @@ val hillClimbRewardedVideoPatch = bytecodePatch(
             :real_loaded
             nop
         """.trimIndent())
-        val loadedClass = mutableClassDefBy(IsRewardedVideoLoadedFingerprint.definingClass)
+        val loadedClass = IsRewardedVideoLoadedFingerprint.classDef
         loadedClass.methods.remove(IsRewardedVideoLoadedFingerprint.method)
         loadedClass.methods.add(loaded)
 
@@ -93,7 +94,7 @@ val hillClimbRewardedVideoPatch = bytecodePatch(
             :real_rewarded
             nop
         """.trimIndent())
-        val playClass = mutableClassDefBy(PlayRewardedVideoAdFingerprint.definingClass)
+        val playClass = PlayRewardedVideoAdFingerprint.classDef
         playClass.methods.remove(PlayRewardedVideoAdFingerprint.method)
         playClass.methods.add(play)
     }

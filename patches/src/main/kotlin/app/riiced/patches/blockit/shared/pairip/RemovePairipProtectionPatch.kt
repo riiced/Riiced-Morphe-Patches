@@ -10,13 +10,13 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.returnEarly
 import app.riiced.patches.blockit.shared.Constants
 
-private const val LICENSE_CLIENT_CLASS = "Lcom/pairip/licensecheck/LicenseClient;"
+private const val BLOCKIT_LICENSE_CLIENT_CLASS = "Lcom/pairip/licensecheck/LicenseClient;"
 
 val removeBlockitPairipProtectionPatch: Patch = patch {
     compatibleWith(Constants.BLOCKIT)
 
     execute {
-        if (classDefByOrNull(LICENSE_CLIENT_CLASS) == null) return@execute
+        if (classDefByOrNull(BLOCKIT_LICENSE_CLIENT_CLASS) == null) return@execute
         InitializeLicenseCheckFingerprint.method.returnEarly()
     }
 }
